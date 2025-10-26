@@ -47,3 +47,12 @@ po/*~
 
 # RStudio Connect folder
 rsconnect/
+
+# Anirban - Changes related to renv
+renv/
+.Rprofile
+*.html
+*.pdf
+*renv*
+*.tex
+mat_aor_files/

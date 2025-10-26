@@ -1,0 +1,651 @@
+---
+title: "mat_aor"
+author: "ani"
+date: "2025-10-22"
+format: html
+---
+
+## Chapter 1
+
+### Misc
+
+* Getting a list of items in the internal dataset
+
+```{r}
+data()
+```
+* some functions on the default dataset
+
+
+```{r}
+mean(Nile)
+sd(Nile)
+hist(Nile)
+```
+* oddscount function
+
+
+```{r}
+oddscount <- function(x) {
+  count <- 0
+  for (i in x) 
+       if (i %% 2 == 1) count <- count + 1
+  return(count)
+}
+oddscount(c(1,3,5))
+oddscount(c(1,2,3,7,9))
+oddscount(c(2,4))
+```
+
+* **There are no scalars.** The single value variables are one element vectors.
+
+* **mode** and **length**
+mode returns the type of value in the element, whether the element is a multiple element
+vector or a "scalar". **class** does the same
+
+```{r}
+mode(c(10,10,10))
+mode(2)
+class(2)
+class(c(10,20,30))
+```
+#### Matrics 
+
+* binding rows to make matrix
+
+```{r}
+m <- rbind( c(1,4), c(2,2))
+m
+n <- cbind(c(1,4), c(2,2))
+n
+```
+* matrix multiplication retains the matrix shape
+
+```{r}
+m %*% c(1,1)
+```
+* extracting submatrices - returns **vector**
+
+```{r}
+m[,2]
+mode(m[,2])
+typeof(m[,2])
+class(m[,2])
+str(m[,2])
+mode(m)
+class(m)
+```
+* **Note**: From matrix onwards, mode() and class() print different values. mode always prints the type of value stored, 
+whereas class gives the data structure (matrix in this specific case)
+
+#### Lists
+
+* Creating lists
+
+```{r}
+x <- list(u=2, v="Hello", w = c(1,2,3))
+str(x)
+x[[3]]
+x$w
+attributes(x)
+x$names
+```
+
+#### Dataframes
+
+* dataframes with and without lists are just the same
+
+
+```{r}
+df <- data.frame(list(kids = c("Jack", "Jill"), age = c(10,12)))
+df1 <- data.frame(kids = c("Jack", "Jill"), age = c(10,12))
+df
+df1
+```
+* accessing elements of data frame in the same way list elements are accessed
+
+```{r}
+df1[[1]]
+df1$kids
+```
+
+* Basic Regression analysis
+
+
+```{r}
+examsquiz <- read.table("ExamsQuiz.txt", header=T)
+head(examsquiz)
+class(examsquiz)
+
+lma <- lm(examsquiz$"Exam.2" ~ examsquiz$"Exam.1")
+colnames(examsquiz)
+colnames(examsquiz) <- c("Ex1", "Ex2", "Qz")
+head(examsquiz)
+attributes(examsquiz)
+names( examsquiz )
+
+```
+* getting lma attributes
+
+
+```{r}
+attributes(lma)
+colnames(lma)
+lma$coefficients
+summary(lma)
+```
+* **abbreviating** components names
+
+```{r}
+lma$coeff
+```
+## Chapter 2 - Vectors
+
+
+* inserting value in a vector **costly**
+
+```{r}
+x <- c(10,20,30, 40)
+x <- c(x[1:2],441,x[3:length(x)])
+x
+```
+
+* using length in a loop: **always check length != 0**.
+Or even better: use **seq**. It creates a seq of numbers corresponding to the length of the vector. It also correctly
+deals with empty lists
+
+```{r}
+for (i in 1:length(c()))
+  print(i)
+
+for (i in seq(c()))
+  print(i)
+```
+
+* preset size of a vector
+
+```{r}
+a <- vector(length=2)
+a[1]
+```
+
+* Concept of **Recycling**
+
+* matrices store values in a vector **column-by-column**
+
+#### seq function
+
+* $by$ option
+
+```{r}
+seq(from=10, to=30, by=3)
+```
+* $length$ option
+
+```{r}
+seq(from=10, to=12, length=31)
+```
+
+#### rep function
+
+* $times$ option
+
+```{r}
+rep(c(10,20), times=3)
+```
+* $each$ option 
+
+```{r}
+rep(c(10,20), each=5)
+```
+
+* $any$ and $all$
+
+```{r}
+x <- 1:8
+any(x > 20)
+all(x > 5)
+```
+
+#### Sample programs
+
+* findrun to find runs of 1 in vector x of size n
+
+```{r}
+
+findruns <- function(x, n) {
+
+  len <- length(x)
+  if (len < n) return(0)
+
+  runpos <- vector(length=len)
+  count <- 0
+
+  for (i in 1:(len - n + 1)) {
+    if (all(x[ i:(i + n - 1) ] == 1)) { 
+      count <- count + 1
+      runpos[count] <- i
+    }
+    if (count != 0) runpos <- runpos[1:count]
+    else runpos <- NULL
+  }
+  return(runpos)
+}
+x <- c(1,0,0, 1,1,1,0,1,1)
+findruns(x, 3)
+findruns(c(),3)
+findruns(x, 2)
+findruns(x, 20)
+```
+
+* function $cumsum$
+
+```{r}
+cumsum(c(1,2,3,4))
+```
+
+* numeric operators on logical values
+
+
+```{r}
+u <- c(5,2,8)
+v <- c(1,3,9)
+(u > v) + 2
+```
+* Filtering - regular filtering in square brackets vs $subset$ function
+
+```{r}
+x <- c(10, 2:5, NA, 40)
+x[ x > 6]
+subset(x, x> 6)
+```
+
+In the above, subset removed the NA value from the result
+
+* $which$ function - gives position of elements satisfying the given criteria
+A potential use is to detect the position where the criteria satisfies for the first time
+```{r}
+val <- c(10,20,30,40)
+which(val > 29)
+```
+
+* watch out for $ifelse$ and $names$ w.r.t vectors
+
+
+```{r}
+val <- c(1, "2", list(a=1, b=2))
+val
+val[[3]]
+val[[2]]
+```
+
+## Chapter 3 - Matrices
+
+* Matrices are **column major**
+* $byrow$ option in matrix. This makes the set up row major
+
+```{r}
+a = matrix(c(1,2,3,4,5,6), nrow=2, byrow=T)
+a
+attributes(a)
+```
+***Note***: attributes() function shows the matrix has additional attributes over vectors
+
+##### Filtering 
+* Get rows where the 2nd column value > 5
+
+
+```{r}
+a = matrix(c(1,2,21,6,5,7, 1,2,35), nrow=3)
+a
+a[a[,2]>5,]
+which(a[,2]>5)
+dim(a)
+```
+* $row()$ and $col()$ functions: return a matrix with row position of values of the original
+
+```{r}
+a = matrix(c(1,2,21,6,5,7, 1,2,35), nrow=3)
+row(a)
+```
+##### Examples
+* Creating cov matrix with $row()$ and $col()$
+
+```{r}
+get_cov <- function(size, p=0.5) {
+  cov <- matrix(nrow = size, ncol = size)
+  cov <- ifelse(row(cov) == col(cov), 1, 0.5)
+  return(cov)
+}
+get_cov(3,0.26)
+```
+* Setting only diagonal values of a matrix to 1
+
+```{r}
+m <- matrix(c(10,20,30,40,50,60,71,72,73), nrow= 3)
+m
+diag(m) <- 1
+m
+```
+##### Examples end
+
+* using $apply()$ on matrix column - will using the function $\alpha$ $\times$ mean + $\beta$ $\times$ mean
+```{r}
+m <- matrix(c(1,2,3,4,5,6), nrow=3)
+meanf <- function(input, alpha, beta) {
+  avg <- mean(input)
+  return(alpha*avg + beta*avg)
+}
+apply(m,MARGIN = 2, FUN = meanf, 2,3 )
+```
+
+* use $nrow()$ and $ncol()$ to get no. of rows and cols in a matrix
+
+* $drop$ attribute
+
+```{r}
+m <- matrix(1:9, nrow = 3)
+m
+m1 <- m[,1, drop=F]
+m1
+```
+* Naming columes of a matrix and referring to them by name
+
+```{r}
+colnames(m) <- c( "first", "second", "third" )
+m
+m[m[,"second"] > 4,]
+```
+
+## Chapter 4 - Lists
+
+* Creating lists
+
+```{r}
+l <- list(first=c(10,20), second="Jack", third=T)
+names( l ) <-c("fst","scnd","thrd")
+l
+```
+* creating lists using vector
+
+```{r}
+l1 <- vector(mode="list")
+l1[["first"]] <- c(10,20)
+l1[[2]] <- "random value"
+```
+* 3 ways to index list elements
+```{r}
+l1$first
+l1[["first"]]
+l1[[1]]
+
+```
+
+* difference between $[]$ and $[[]]$ in indexing list -
+single bracket returns list whereas double returns the underlying value
+
+```{r}
+str(l1[2])
+str(l1[[1]])
+```
+Consequently, we can only refer to one value using the double bracket
+
+```{r}
+l1[[1:2]]
+l1[1:2]
+```
+* How to get values of a list in a vector: using $unlist()$
+This **flattens** the values and uses a ***least common type*** principle to cast to a common type
+
+```{r}
+slist <- list(first=c(10,20), second="Jack", myflag=T)
+ul <- unlist(slist)
+class(ul)
+str(ul)
+ul
+```
+
+## Chapter 5 - Data Frames
+
+* creating dataframes and the $stringsAsFactors$ attribute: *by default, string vector used in
+a dataframe is converted to the factor type*
+
+
+```{r}
+kids <- c("Jack", "Jill")
+age <- c(10,12)
+kids.df <- data.frame(kids, age, stringsAsFactors = F)
+kids.df
+```
+* using $complete.cases()$ to remove rows with NA in any of the columns
+
+```{r}
+kids <- c("Jack", NA, "Jillian", "John")
+age <- c(10,14, 11, NA)
+kids.df <- data.frame(kids, age, stringsAsFactors = F)
+kids.df
+kids.df[complete.cases(kids.df),]
+```
+
+## Chapter 6 - Tables and factors
+
+* Factors are vectors with *level* information added. Level records the distinct values.
+
+```{r}
+f <- factor(c(10,20,30,10))
+f
+fac <- factor(c(10,20,30,10), levels=c(10,20,30,45))
+fac
+str(fac)
+fac[2] <- 45
+str(fac)
+```
+* $tapply()$ to group by using factors
+
+```{r}
+d <- data.frame(gender=c("M", "M", "F", "M", "F", "F"),
+  age = c(47,59, 21,32, 33,24), 
+  income = c(55000, 88000, 32450, 76500, 123000, 45650)
+)
+
+d$over25 <- ifelse(d$age > 25, T, F)
+tapply(d$income,list(d$gender, d$over25), mean)
+```
+* $split()$ stops at a level before tapply. It splits into groups but doesn't any specified function
+on them
+
+```{r}
+d <- data.frame(gender=c("M", "M", "F", "M", "F", "F"),
+  age = c(47,59, 21,32, 33,24), 
+  income = c(55000, 88000, 32450, 76500, 123000, 45650)
+)
+
+d$over25 <- ifelse(d$age > 25, T, F)
+split(d$income,list(d$gender, d$over25))
+```
+* use $by()$ to split data frames based on factor provided
+w
+* $table$ 
+
+```{r}
+fl <- list(c(5,12, 13, 12, 13, 5, 13), c("a", "bc", "a", "a", "bc", "a", "a"))
+table(fl)
+```
+
+## Chapter 7 - Programming structures
+
+* $next$ command plays the role of $continue$ in other languaages
+
+* $get()$ takes the name of object as character string and returns the object
+
+```{r}
+u <- 1:5
+v <- 20:25
+
+for (vec in c("u", "v")) {
+  print(get(vec))
+}
+```
+
+* compact $if-else$ 
+
+```{r}
+x <- 2
+y <- if (x == 2) x+1 else x 
+y
+```
+***When using vectors, use $ifelse$***. if condition doesn't work on lengths > 1.
+
+* integer division is not by default
+
+```{r}
+a <- 3/2
+b <- 3%/% 2
+a
+b
+c <- 3.2 %/% 2
+c
+```
+
+* in evaluating $if$ a single boolean is needed
+
+```{r}
+val <- 1:5
+# p <- if (val > 3) T else F
+# p
+```
+* top level environment can be listed using $ls()$ and referred to within code as .GlobalEnv
+
+```{r}
+ls()
+ls.str()
+```
+* function bodies have **read** access to global variables. When an attempt is made to change them,
+only a local copy is changed.
+
+```{r}
+w <- 20
+f <- function () {
+  w <- 13
+  print(w)
+}
+f()
+w
+```
+* to access global variables use `<<-` or $assign()$
+
+```{r}
+f <- function() {
+  w <<- 25
+  assign("x", 255, envir=.GlobalEnv)
+}
+f()
+w
+x
+```
+* **Closure** has two interpretations:
+a) the collection of a function's body, its arguments, and its environment: By this definition, every
+function in R is a closure as it retains all of this information
+
+```{r}
+f <- function(x, y) {
+x + y
+}
+formals(f)
+body(f)
+environment(f)
+```
+b) a specific type of function that declares a local variables and then returns a function that uses
+this local variable
+
+```{r}
+f <- function() {
+  x <- 0
+  function() {
+    x <<- x + 1
+    x
+  }
+}
+x1 <- f()
+x1()
+x1()
+x2 <- f()
+x2()
+x2()
+x2()
+```
+`x1` and `x2` have different environments
+
+```{r}
+x1
+x2
+```
+
+## Chapter 8 - Math and Simulations
+
+* finding location of max
+
+```{r}
+vals <- c(10,20,45,21,33,40)
+which.max(vals)
+```
+* Example: vector `probs` contains probability of n items. We are calculating the prob. that
+exactly one of the items would occur
+
+```{r}
+
+probExactlyOne <- function(probs) {
+  tot <- 0
+  print(seq(probs))
+  for (i in seq(probs)) {
+    tot <- tot + probs[i] * prod(1-probs[-i])
+  }
+  tot
+}
+probExactlyOne(c(0.2,0.6, 0.4))
+```
+* `cumsum()` for cummulative sums and `cumprod()` for cummulative products
+
+```{r}
+cumsum(c(10,20,30))
+input <- c(10,20,30)
+cumsum(input)[length(input)]
+```
+* `order()` for array indices arranged by sort
+
+```{r}
+val <- c(10,12,6,11,3,6)
+sort(val, decreasing = T)
+order(val, decreasing = T)
+order(val)
+```
+* Example: ordering a matrix using `order`
+
+```{r}
+m <- data.frame(V1=c("def", "ab", "zzzz"), V2=c(2,5,1))
+m
+m[order(m$V2),]
+```
+* `nlm()` to maximize
+
+
+```{r}
+nlm(function(x) return (x^2 - sin(x)), p = 8)
+```
+* `sweep()` function to perform single operation with different values to different cols/rows
+
+* Example: comparing actual probability with sample mean of a bernoulli variable
+For Binom(5,0.5) we want to calculate the probability of x >= 4. We could directly calculate it,
+or simulate the values of the indicator variable $I\{x>=4\}$ and get its sample mean, which is by LLN would be equal to the 
+population mean = p
+
+Method 1:
+```{r}
+pbinom(q = 3,size=5,prob = 0.5, lower.tail = F) 
+```
+Method 2:
+
+```{r}
+x <- rbinom(n = 1000000, size=5, prob = 0.5)
+mean(x >=4)
+```
